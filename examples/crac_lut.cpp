@@ -34,7 +34,7 @@ struct CRC_lut: CRC
 
 //
 // Print out table of arbitrary integers to stdout.
-// NOTE: table passed by a reference to avoid decaying to T*
+// NOTE: table passed by reference to avoid decaying to T*
 //
 template<typename T, size_t N>
 static void print_tab(const T (&tab)[N])

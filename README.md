@@ -39,7 +39,7 @@ the macro-define setting.
 
 **Byte and bitwise CRC calculation**
 
-The library allows CRC calculations for byte and bit input in single-shot
+The library allows CRC calculations for byte and bit input in single step
 or block mode.
 
 **100+ predefined CRCs**
@@ -113,13 +113,14 @@ block_eng.update(crc_check_str + 3, 3);
 block_eng.update(crc_check_str + 6, len - 6);
 assert(crc == block_eng.final());
 
-// Custom CRC-5 definition:
-//   polynomial: 0x15,
-//   direct-input,
-//   direct-output,
-//   initial value: 0,
-//   output XOR value: 0.
-using CRC5_CUSTOM = crc_algo<5, 0x15, false, false, 0, 0>;
+// custom CRC-5 definition
+using CRC5_CUSTOM =
+    crc_algo<5,
+    0x15,  // polynomial
+    false, // direct-input
+    false, // direct-output
+    0,     // initial value
+    0>;    // output XOR value
 static_assert(CRC5_CUSTOM::calc(crc_check_str, len) == CRC5_CUSTOM::check_val);
 ```
 

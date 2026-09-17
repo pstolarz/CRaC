@@ -764,6 +764,16 @@ public:
 #undef _CRAC_USING_ALGO_POLY_TRAITS
 
 /**
+ * Update CRC type by a new lookup table type.
+ *
+ * @param Crc CRC type to be updated.
+ * @param LutType New lookup table type to set.
+ */
+template<typename Crc, crc_lut_e LutType>
+using change_lut = crc_algo<Crc::bits, Crc::poly, Crc::refl_in, Crc::refl_out,
+    Crc::init_val, Crc::xor_out, check_val<Crc::check_val>, LutType>;
+
+/**
  * Predefined CRC algorithms
  *
  * All the CRCs below use lookup table type as defined by @c CRAC_LUTxxx
@@ -958,16 +968,6 @@ using CRC64_REDIS = crc_algo<64, 0xad93d23594c935a9, true, true, 0, 0, check_val
 using CRC82_DARC = crc_algo<82, 0x0308c0111011401440411_u128, true, true, 0, 0, check_val<0x09ea83f625023801fd612_u128>>;
 #endif
 
-/**
- * Update CRC type by a new lookup table type.
- *
- * @param Crc CRC type to be updated.
- * @param LutType New lookup table type to set.
- */
-template<typename Crc, crc_lut_e LutType>
-using change_lut = crc_algo<Crc::bits, Crc::poly, Crc::refl_in, Crc::refl_out,
-    Crc::init_val, Crc::xor_out, check_val<Crc::check_val>, LutType>;
-
 #ifdef CRAC_TEST
 # include "crac_test.h"
 #endif
@@ -975,4 +975,5 @@ using change_lut = crc_algo<Crc::bits, Crc::poly, Crc::refl_in, Crc::refl_out,
 #undef _CRAC_USE_EXTINT
 
 } // crac namespace
+
 #endif /* _CRAC_H_ */
