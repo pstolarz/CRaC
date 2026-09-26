@@ -357,8 +357,6 @@ struct crc_algo_poly_traits
     constexpr static type mask = ((((type)1 << (bits - 1)) - 1) << 1) | 1;
     /// Polynomial associated with the CRC algorithm
     constexpr static type poly = Poly;
-    /// Polynomial associated with the CRC algorithm (reverse order)
-    constexpr static type poly_rev = bits_rev(Poly, bits);
     /// The template specialization defines reflected-input algorithms
     constexpr static bool refl_in = ReflIn;
     /// Type of CRC lookup table used
@@ -369,7 +367,6 @@ struct crc_algo_poly_traits
     using _base::bits; \
     using _base::mask; \
     using _base::poly; \
-    using _base::poly_rev; \
     using _base::refl_in; \
     using _base::lut_type; \
     using typename _base::type
@@ -400,6 +397,10 @@ protected:
 public:
     _CRAC_USING_ALGO_POLY_TRAITS(base);
 
+protected:
+    constexpr static type poly_rev = bits_rev(Poly, bits);
+
+public:
     /**
      * Calculate CRC for a byte or its part - @c n_bits must be 1..8.
      * This is slow mode routine basing on direct calculation derived from CRC
@@ -616,10 +617,8 @@ using no_check_val = detail::check_val_t<0, false>;
  *     coefficients), if @false in direct-input mode.
  * @param ReflOut If @c true the CRC works in reflected-output mode,
  *     if @false in direct-output mode.
- * @param InitVal Initial CRC input value. This parameter is inverted for
- *     reflected-input CRC algorithms (see @ref bits_rev()). Note, the
- *     value is AND'ed with CRC bit-mask, therefore accepts  all-1s type of
- *     initialization.
+ * @param InitVal Initial CRC input value. Note, the value is AND'ed with CRC
+ *     bit-mask, therefore accepts  all-1s type of initialization.
  * @param XorOut Value used to XOR final CRC value. Note, the value is AND'ed
  *     with CRC bit-mask, therefore accepts all-1s type of initialization.
  * @param CheckVal CRC check-value (CRC computed on "123456789" UTF-8 string
@@ -643,7 +642,17 @@ protected:
 public:
     _CRAC_USING_ALGO_POLY_TRAITS(base);
 
+    /// CRC in reflected-output mode (@c true), direct-output (@ false)
+    constexpr static bool refl_out = ReflOut;
+    /// Initial CRC input value
+    constexpr static type init_val = (InitVal & mask);
+    /// Final XOR value
+    constexpr static type xor_out = (XorOut & mask);
+
 protected:
+    // actual init value depends on input mode (reflected or direct)
+    constexpr static type _init_val = (refl_in ? bits_rev(InitVal, bits) : init_val);
+
     /**
      * Calculate final CRC value for a preliminary @c crc_in.
      */
@@ -663,20 +672,12 @@ protected:
     }
 
 public:
-    /// CRC in reflected-output mode (@c true), direct-output (@ false)
-    constexpr static bool refl_out = ReflOut;
-    /// Initial CRC input value
-    constexpr static type init_val =
-        (refl_in ?  bits_rev(InitVal, bits) : (InitVal & mask));
-    /// Final XOR value
-    constexpr static type xor_out = (XorOut & mask);
-
     /**
      * Calculate CRC for table of bytes - single step mode.
      */
     constexpr inline static type calc(const uint8_t *in, size_t len)
     {
-        return final(base::calc(in, len, init_val));
+        return final(base::calc(in, len, _init_val));
     }
 
     /**
@@ -693,7 +694,7 @@ public:
     template<typename T>
     constexpr inline static type calc_bits(T in, unsigned n_bits)
     {
-        return final(base::calc_bits(in, n_bits, init_val));
+        return final(base::calc_bits(in, n_bits, _init_val));
     }
 
     // verify check-value correctness
@@ -746,12 +747,12 @@ public:
         inline type final()
         {
             type res = crc_algo::final(crc);
-            crc = init_val;
+            crc = _init_val;
             return res;
         }
 
     private:
-        type crc = init_val;
+        type crc = _init_val;
     };
 
     /// Get CRC block-mode calculation engine
