@@ -403,14 +403,12 @@ public:
 protected:
     constexpr static type poly_rev = bits_rev(Poly, bits);
 
-public:
     /**
      * Calculate CRC for a byte or its part - @c n_bits must be 1..8.
-     * This is slow mode routine basing on direct calculation derived from CRC
-     * mathematical definition.
      *
-     * @note The routine is used for internal lookup tables creation for fast
-     *     mode CRC calculation.
+     * This is slow mode routine basing on calculation derived directly from
+     * CRC mathematical definition. It is used for internal lookup tables
+     * creation for fast mode CRC calculation.
      */
     constexpr static type calc_byte(uint8_t in, unsigned n_bits, type crc_in)
     {
@@ -439,6 +437,7 @@ public:
     // generate lookup table at the compile time
     constexpr static detail::crc_lut<crc_algo_poly> lut{};
 
+public:
     /**
      * Calculate CRC for table of bytes.
      * This is fast mode routine basing on the CRC lookup tables.
@@ -481,6 +480,8 @@ public:
         }
         return crc;
     }
+
+    friend detail::crc_lut<crc_algo_poly>;
 };
 
 /**
@@ -496,6 +497,7 @@ protected:
 public:
     _CRAC_USING_ALGO_POLY_TRAITS(base);
 
+protected:
     /// See @c calc_byte() for reflected-input mode specialization.
     constexpr static type calc_byte(uint8_t in, unsigned n_bits, type crc_in)
     {
@@ -527,6 +529,7 @@ public:
     // generate lookup table at the compile time
     constexpr static detail::crc_lut<crc_algo_poly> lut{};
 
+public:
     /// See @c calc() for reflected-input mode specialization.
     constexpr static type calc(const uint8_t *in, size_t len, type crc_in)
     {
@@ -603,6 +606,8 @@ public:
             return crc & mask;
         }
     }
+
+    friend detail::crc_lut<crc_algo_poly>;
 };
 
 template<detail::uint_max_t Value>
