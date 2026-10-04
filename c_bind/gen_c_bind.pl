@@ -44,7 +44,7 @@ sub subst_tmpl
             if ($l =~ m/^[ \t]*__SUBST_START__[ \t]*$/) {
                 $api_off = tell($in);
                 next;
-            } elsif ($l =~ m/^[ \t]*__CUSTOM_CRCS___[ \t]*$/) {
+            } elsif ($l =~ m/^[ \t]*__CUSTOM_CRCS__[ \t]*$/) {
                 if (defined($ENV{CUSTOM_CRCS})) {
                     open(my $fcrcs, "<", "$ENV{CUSTOM_CRCS}")
                         or die "Can't open $ENV{CUSTOM_CRCS}: " . $!;

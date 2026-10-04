@@ -260,7 +260,7 @@ template<typename T> using make_unsigned_t = typename make_unsigned<T>::type;
 
 /// Safe unsigned shift-right operation (number of bits known at compile time)
 template<unsigned Bits, typename T>
-constexpr inline make_unsigned_t<T> shr(T in)
+constexpr inline make_unsigned_t<T> safe_shr(T in)
 {
     if constexpr (8 * sizeof(T) <= Bits) {
         return 0;
@@ -271,7 +271,7 @@ constexpr inline make_unsigned_t<T> shr(T in)
 
 /// Safe unsigned shift-right operation (number of bits known at runtime)
 template<typename T>
-constexpr inline make_unsigned_t<T> shr(T in, unsigned n_bits)
+constexpr inline make_unsigned_t<T> safe_shr(T in, unsigned n_bits)
 {
     if (8 * sizeof(T) <= n_bits) {
         return 0;
@@ -361,6 +361,9 @@ struct crc_algo_poly_traits
     constexpr static bool refl_in = ReflIn;
     /// Type of CRC lookup table used
     constexpr static crc_lut_e lut_type = LutType;
+
+    static_assert((Poly != 0) && !(Poly & ~(detail::uint_max_t)mask),
+        "Invalid polynomial");
 };
 
 #define _CRAC_USING_ALGO_POLY_TRAITS(_base) \
@@ -468,8 +471,8 @@ public:
 
         while (n_bytes--) {
             crc ^= (uint8_t)in;
-            crc = lut[crc] ^ detail::shr<8>(crc);
-            in = detail::shr<8>(in);
+            crc = lut[crc] ^ detail::safe_shr<8>(crc);
+            in = detail::safe_shr<8>(in);
         }
 
         if (r_bits) {
@@ -561,7 +564,7 @@ public:
         if (r_bits) {
             n_bits -= r_bits;
             const uint8_t in_b =
-                detail::shr(in, n_bits) & (((uint8_t)1 << r_bits) - 1);
+                detail::safe_shr(in, n_bits) & (((uint8_t)1 << r_bits) - 1);
 
             if (bits <= r_bits) {
                 const unsigned n_diff = r_bits - bits;
@@ -583,7 +586,7 @@ public:
 
         while (n_bytes--) {
             n_bits -= 8;
-            const uint8_t in_b = detail::shr(in, n_bits);
+            const uint8_t in_b = detail::safe_shr(in, n_bits);
 
             if constexpr (bits <= 8) {
                 crc = lut[crc ^ in_b];
