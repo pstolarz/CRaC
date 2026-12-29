@@ -45,7 +45,7 @@ static_assert(is_same_v<CRC31_PHILIPS::type, uint32_t>);
 static_assert(is_same_v<CRC32_XFER::type, uint32_t>);
 static_assert(is_same_v<CRC40_GSM::type, uint64_t>);
 static_assert(is_same_v<CRC64_GO_ISO::type, uint64_t>);
-#ifdef _CRAC_USE_EXTINT
+#ifdef CRAC_USE_EXTINT
 static_assert(is_same_v<CRC82_DARC::type, __uint128_t>);
 #endif
 
@@ -98,7 +98,7 @@ static_assert(test_rt_sizes_v<CRC31_PHILIPS>);
 static_assert(test_rt_sizes_v<CRC32_XFER>);
 static_assert(test_rt_sizes_v<CRC40_GSM>);
 static_assert(test_rt_sizes_v<CRC64_GO_ISO>);
-#ifdef _CRAC_USE_EXTINT
+#ifdef CRAC_USE_EXTINT
 static_assert(test_rt_sizes_v<CRC82_DARC>);
 #endif
 
@@ -285,7 +285,7 @@ static_assert(test_crc_bits_v<CRC64>);
 static_assert(test_crc_bits_v<CRC64_WE>);
 static_assert(test_crc_bits_v<CRC64_XZ>);
 static_assert(test_crc_bits_v<CRC64_REDIS>);
-#ifdef _CRAC_USE_EXTINT
+#ifdef CRAC_USE_EXTINT
 static_assert(test_crc_bits_v<CRC82_DARC>);
 #endif
 

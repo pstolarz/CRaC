@@ -10,8 +10,8 @@
  * See the License for more information.
  */
 
-#ifndef _CRAC_H_
-#define _CRAC_H_
+#ifndef CRAC_H
+#define CRAC_H
 
 #if __cplusplus < 201703L
 # error "CRaC requires at least C++17 compliant compiler"
@@ -33,10 +33,10 @@ enum class crc_lut_e
 namespace detail {
 
 #if defined(__GNUC__) && defined(CRAC_EXTINT)
-# define _CRAC_USE_EXTINT
+# define CRAC_USE_EXTINT
 #endif
 
-#ifdef _CRAC_USE_EXTINT
+#ifdef CRAC_USE_EXTINT
 using uint_max_t = __uint128_t;
 #else
 using uint_max_t = uint64_t;
@@ -234,7 +234,7 @@ template<> struct pwr2<8> { using type = uint8_t; };
 template<> struct pwr2<16> { using type = uint16_t; };
 template<> struct pwr2<32> { using type = uint32_t; };
 template<> struct pwr2<64> { using type = uint64_t; };
-#ifdef _CRAC_USE_EXTINT
+#ifdef CRAC_USE_EXTINT
 template<> struct pwr2<128> { using type = __uint128_t; };
 #endif
 template<unsigned U> using pwr2_t = typename pwr2<U>::type;
@@ -251,7 +251,7 @@ template<> struct make_unsigned<long> { using type = unsigned long; };
 template<> struct make_unsigned<unsigned long> { using type = unsigned long; };
 template<> struct make_unsigned<long long> { using type = unsigned long long; };
 template<> struct make_unsigned<unsigned long long> { using type = unsigned long long; };
-#ifdef _CRAC_USE_EXTINT
+#ifdef CRAC_USE_EXTINT
 template<> struct make_unsigned<__int128_t> { using type = __uint128_t; };
 template<> struct make_unsigned<__uint128_t> { using type = __uint128_t; };
 #endif
@@ -282,7 +282,7 @@ constexpr inline make_unsigned_t<T> safe_shr(T in, unsigned n_bits)
 
 } // detail namespace
 
-#ifdef _CRAC_USE_EXTINT
+#ifdef CRAC_USE_EXTINT
 /// u128 literal operator
 constexpr __uint128_t operator""_u128(const char* x)
 {
@@ -366,13 +366,13 @@ struct crc_algo_poly_traits
         "Invalid polynomial");
 };
 
-#define _CRAC_USING_ALGO_POLY_TRAITS(_base) \
-    using _base::bits; \
-    using _base::mask; \
-    using _base::poly; \
-    using _base::refl_in; \
-    using _base::lut_type; \
-    using typename _base::type
+#define CRAC_USING_ALGO_POLY_TRAITS(base_) \
+    using base_::bits; \
+    using base_::mask; \
+    using base_::poly; \
+    using base_::refl_in; \
+    using base_::lut_type; \
+    using typename base_::type
 
 /**
  * CRC algorithm (polynomial context). See @ref crc_algo for details.
@@ -398,7 +398,7 @@ protected:
     using base = crc_algo_poly_traits<Bits, Poly, true, LutType>;
 
 public:
-    _CRAC_USING_ALGO_POLY_TRAITS(base);
+    CRAC_USING_ALGO_POLY_TRAITS(base);
 
 protected:
     constexpr static type poly_rev = bits_rev(Poly, bits);
@@ -495,7 +495,7 @@ protected:
     using base = crc_algo_poly_traits<Bits, Poly, false, LutType>;
 
 public:
-    _CRAC_USING_ALGO_POLY_TRAITS(base);
+    CRAC_USING_ALGO_POLY_TRAITS(base);
 
 protected:
     /// See @c calc_byte() for reflected-input mode specialization.
@@ -648,7 +648,7 @@ protected:
     using base = crc_algo_poly<Bits, Poly, ReflIn, LutType>;
 
 public:
-    _CRAC_USING_ALGO_POLY_TRAITS(base);
+    CRAC_USING_ALGO_POLY_TRAITS(base);
 
     /// CRC in reflected-output mode (@c true), direct-output (@ false)
     constexpr static bool refl_out = ReflOut;
@@ -659,7 +659,7 @@ public:
 
 protected:
     // actual init value depends on input mode (reflected or direct)
-    constexpr static type _init_val = (refl_in ? bits_rev(InitVal, bits) : init_val);
+    constexpr static type init_val_ = (refl_in ? bits_rev(InitVal, bits) : init_val);
 
     /**
      * Calculate final CRC value for a preliminary @c crc_in.
@@ -685,7 +685,7 @@ public:
      */
     constexpr inline static type calc(const uint8_t *in, size_t len)
     {
-        return final(base::calc(in, len, _init_val));
+        return final(base::calc(in, len, init_val_));
     }
 
     /**
@@ -702,7 +702,7 @@ public:
     template<typename T>
     constexpr inline static type calc_bits(T in, unsigned n_bits)
     {
-        return final(base::calc_bits(in, n_bits, _init_val));
+        return final(base::calc_bits(in, n_bits, init_val_));
     }
 
     // verify check-value correctness
@@ -755,12 +755,12 @@ public:
         inline type final()
         {
             type res = crc_algo::final(crc);
-            crc = _init_val;
+            crc = init_val_;
             return res;
         }
 
     private:
-        type crc = _init_val;
+        type crc = init_val_;
     };
 
     /// Get CRC block-mode calculation engine
@@ -770,7 +770,7 @@ public:
     }
 };
 
-#undef _CRAC_USING_ALGO_POLY_TRAITS
+#undef CRAC_USING_ALGO_POLY_TRAITS
 
 /**
  * Update CRC type by a new lookup table type.
@@ -973,7 +973,7 @@ using CRC64_WE = crc_algo<64, 0x42f0e1eba9ea3693, false, false, 0xffffffffffffff
 using CRC64_XZ = crc_algo<64, 0x42f0e1eba9ea3693, true, true, 0xffffffffffffffff, 0xffffffffffffffff, check_val<0x995dc9bbdf1939fa>>;
 using CRC64_GO_ECMA = CRC64_XZ;
 using CRC64_REDIS = crc_algo<64, 0xad93d23594c935a9, true, true, 0, 0, check_val<0xe9c6d914c4b8d9ca>>;
-#ifdef _CRAC_USE_EXTINT
+#ifdef CRAC_USE_EXTINT
 using CRC82_DARC = crc_algo<82, 0x0308c0111011401440411_u128, true, true, 0, 0, check_val<0x09ea83f625023801fd612_u128>>;
 #endif
 
@@ -981,8 +981,8 @@ using CRC82_DARC = crc_algo<82, 0x0308c0111011401440411_u128, true, true, 0, 0, 
 # include "crac_test.h"
 #endif
 
-#undef _CRAC_USE_EXTINT
+#undef CRAC_USE_EXTINT
 
 } // crac namespace
 
-#endif /* _CRAC_H_ */
+#endif /* CRAC_H */
